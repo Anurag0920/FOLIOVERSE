@@ -24,6 +24,7 @@ import {
   sanitizeFilename,
 } from '../utils/documentUtils';
 import { isDocumentDraft } from '../utils/draftRecovery';
+import { BackButton } from '../components/BackButton';
 
 export const MyDocumentsPage: React.FC = () => {
   const {
@@ -158,18 +159,21 @@ export const MyDocumentsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-4 sm:space-y-6">
+      <div>
+        <BackButton fallback={{ page: 'home' }} />
+      </div>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900">
+          <h1 className="font-display text-xl sm:text-3xl font-bold text-zinc-900">
             My Documents
           </h1>
-          <p className="text-sm text-zinc-600 mt-1 tabular-nums">
+          <p className="text-xs sm:text-sm text-zinc-600 mt-0.5 sm:mt-1 tabular-nums">
             {documents.length} saved · Changes save automatically.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <input
             ref={importInputRef}
             type="file"
@@ -183,7 +187,7 @@ export const MyDocumentsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => importInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-md hover:bg-zinc-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-md hover:bg-zinc-50 cursor-pointer whitespace-nowrap"
           >
             <Upload className="w-3.5 h-3.5" />
             Import JSON
@@ -191,7 +195,7 @@ export const MyDocumentsPage: React.FC = () => {
           <button
             type="button"
             onClick={handleExportAll}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-md hover:bg-zinc-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-md hover:bg-zinc-50 cursor-pointer whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" />
             Backup All (JSON)
@@ -199,7 +203,7 @@ export const MyDocumentsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => void createDocument('resume', undefined, { useSampleData: true })}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1E40AF] rounded-md hover:bg-[#1D4ED8] cursor-pointer"
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1E40AF] rounded-md hover:bg-[#1D4ED8] cursor-pointer whitespace-nowrap"
           >
             <FilePlus2 className="w-3.5 h-3.5" />
             New Resume
@@ -269,8 +273,8 @@ export const MyDocumentsPage: React.FC = () => {
       )}
 
       {/* Controls Bar */}
-      <div className="bg-white border border-zinc-200 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-100 rounded-md">
+      <div className="bg-white border border-zinc-200 rounded-lg p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1 p-1 bg-zinc-100 rounded-md overflow-x-auto ff-no-scrollbar">
           {([
             { id: 'all', label: 'All' },
             { id: 'resume', label: 'Resumes' },
@@ -281,7 +285,7 @@ export const MyDocumentsPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setTypeFilter(tab.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap shrink-0 cursor-pointer ${
                 typeFilter === tab.id ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
               }`}
             >
@@ -290,7 +294,7 @@ export const MyDocumentsPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center gap-2">
           <div className="relative flex-1 sm:w-56">
             <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -354,7 +358,129 @@ export const MyDocumentsPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+        <>
+          {/* Compact Mobile Card List */}
+          <div className="sm:hidden space-y-2.5">
+            {filtered.map((doc) => {
+              const typeLabel = doc.type === 'cover-letter' ? 'Cover Letter' : doc.type === 'cv' ? 'CV' : 'Resume';
+              return (
+                <article
+                  key={`m-${doc.id}`}
+                  className="bg-white border border-zinc-200 rounded-lg p-3 space-y-2.5"
+                >
+                  {renamingId === doc.id ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void commitRename();
+                      }}
+                    >
+                      <input
+                        type="text"
+                        autoFocus
+                        value={renameValue}
+                        aria-label="New document name"
+                        onChange={(e) => setRenameValue(e.target.value)}
+                        onBlur={() => void commitRename()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            renameCancelledRef.current = true;
+                            setRenamingId(null);
+                          }
+                        }}
+                        className="px-2.5 py-1.5 text-sm border border-[#1E40AF] rounded outline-none w-full"
+                      />
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openDocument(doc.id)}
+                      className="w-full text-left cursor-pointer space-y-1"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-zinc-900 leading-snug line-clamp-2">
+                          {doc.title}
+                        </h3>
+                        <span className="shrink-0 text-[10px] font-medium text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded">
+                          {typeLabel}
+                        </span>
+                      </div>
+                      <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-zinc-500">
+                        <span className="truncate max-w-[140px]">{doc.personal.fullName || 'Untitled'}</span>
+                        <span>·</span>
+                        <span className="tabular-nums">{formatRelativeTime(doc.updatedAt)}</span>
+                        {isDocumentDraft(doc) && (
+                          <span className="text-[10px] font-medium text-zinc-500 border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 rounded">
+                            Draft
+                          </span>
+                        )}
+                        {recoveredDraftIds.includes(doc.id) && (
+                          <span className="text-[10px] font-medium text-[#1E40AF] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+                            Recovered
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  )}
+
+                  <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-zinc-100">
+                    <button
+                      type="button"
+                      onClick={() => openDocument(doc.id)}
+                      className="px-3 min-h-[34px] text-xs font-semibold text-white bg-[#1E40AF] hover:bg-[#1D4ED8] rounded cursor-pointer"
+                    >
+                      Open
+                    </button>
+                    <div className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        aria-label={`Rename ${doc.title}`}
+                        onClick={() => startRename(doc)}
+                        className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Duplicate ${doc.title}`}
+                        onClick={() => void duplicateDoc(doc.id)}
+                        className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Export ${doc.title} as PDF`}
+                        onClick={() => setExportTarget(doc)}
+                        className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center text-zinc-500 hover:text-[#1E40AF] hover:bg-blue-50 rounded cursor-pointer"
+                      >
+                        <FileDown className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Export ${doc.title} as JSON`}
+                        onClick={() => handleExportSingle(doc)}
+                        className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 rounded cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${doc.title}`}
+                        onClick={() => setDeleteTarget(doc)}
+                        className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center text-zinc-500 hover:text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table (unchanged) */}
+          <div className="hidden sm:block bg-white border border-zinc-200 rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -491,7 +617,8 @@ export const MyDocumentsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        </>
       )}
 
       {/* Delete confirmation modal */}

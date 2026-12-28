@@ -4,6 +4,7 @@ import { DocumentType } from '../types/document';
 import { COVER_LETTER_TEMPLATES, CV_TEMPLATES, RESUME_TEMPLATES } from '../data/templates';
 import { useAppStore } from '../store/useAppStore';
 import { TemplatePreviewThumb } from '../components/TemplatePreviewThumb';
+import { BackButton } from '../components/BackButton';
 
 interface BuilderIntroPageProps {
   mode: DocumentType;
@@ -59,14 +60,17 @@ export const BuilderIntroPage: React.FC<BuilderIntroPageProps> = ({ mode }) => {
       : COVER_LETTER_TEMPLATES.slice(0, 4);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-7 space-y-5">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-8 sm:space-y-12">
+      <div>
+        <BackButton fallback={{ page: 'home' }} />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-start">
+        <div className="lg:col-span-7 space-y-4 sm:space-y-5">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-zinc-900">
             {copy.heading}
           </h1>
-          <p className="text-base text-zinc-600 leading-relaxed max-w-2xl">{copy.lead}</p>
-          <ul className="space-y-2.5 text-sm text-zinc-700 pt-1">
+          <p className="text-sm sm:text-base text-zinc-600 leading-relaxed max-w-2xl">{copy.lead}</p>
+          <ul className="space-y-2 sm:space-y-2.5 text-[13px] sm:text-sm text-zinc-700 pt-1">
             {copy.bullets.map((b, idx) => (
               <li key={idx} className="flex items-start gap-2.5">
                 <span className="font-mono text-xs text-[#1E40AF] pt-0.5 tabular-nums">0{idx + 1}.</span>
@@ -74,11 +78,11 @@ export const BuilderIntroPage: React.FC<BuilderIntroPageProps> = ({ mode }) => {
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap items-center gap-3 pt-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2 sm:pt-3">
             <button
               type="button"
               onClick={() => void createDocument(mode, featured[0].id, { useSampleData: true })}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1E40AF] rounded-md hover:bg-[#1D4ED8] cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1E40AF] rounded-md hover:bg-[#1D4ED8] cursor-pointer"
             >
               {copy.cta} (Sample Data)
               <ArrowRight className="w-4 h-4" />
@@ -86,7 +90,7 @@ export const BuilderIntroPage: React.FC<BuilderIntroPageProps> = ({ mode }) => {
             <button
               type="button"
               onClick={() => void createDocument(mode, featured[0].id, { useSampleData: false })}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-zinc-800 bg-white border border-zinc-300 rounded-md hover:bg-zinc-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-zinc-800 bg-white border border-zinc-300 rounded-md hover:bg-zinc-50 cursor-pointer"
             >
               <FilePlus2 className="w-4 h-4" />
               Start Blank
@@ -94,7 +98,7 @@ export const BuilderIntroPage: React.FC<BuilderIntroPageProps> = ({ mode }) => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white border border-zinc-200 rounded-lg p-5 space-y-4">
+        <div className="lg:col-span-5 bg-white border border-zinc-200 rounded-lg p-4 sm:p-5 space-y-3 sm:space-y-4">
           <h2 className="text-sm font-semibold text-zinc-900">Quick Tips</h2>
           <p className="text-xs text-zinc-600 leading-relaxed">
             Use sample content to check spacing, typography, and column balance, then edit fields directly or clear any section inside the editor. Changes save automatically as you work.
@@ -109,27 +113,29 @@ export const BuilderIntroPage: React.FC<BuilderIntroPageProps> = ({ mode }) => {
         </div>
       </div>
 
-      <section className="space-y-5">
+      <section className="space-y-3.5 sm:space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-zinc-900">
+          <h2 className="font-display text-base sm:text-lg font-bold text-zinc-900">
             Recommended {mode === 'resume' ? 'Resume' : mode === 'cv' ? 'CV' : 'Cover Letter'} Starters
           </h2>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
           {featured.map((tpl) => (
-            <div key={tpl.id} className="bg-white border border-zinc-200 rounded-lg overflow-hidden flex flex-col">
-              <div className="bg-[#EFEFEA] p-4 flex justify-center border-b border-zinc-200">
-                <TemplatePreviewThumb template={tpl} type={mode} width={196} />
+            <div key={tpl.id} className="bg-white border border-zinc-200 rounded-lg overflow-hidden flex flex-col min-w-0">
+              <div className="bg-[#EFEFEA] p-1.5 sm:p-4 flex justify-center border-b border-zinc-200">
+                <div className="w-full sm:w-[196px] overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+                  <TemplatePreviewThumb template={tpl} type={mode} fluid />
+                </div>
               </div>
-              <div className="p-3.5 space-y-2.5">
-                <div>
-                  <h3 className="text-sm font-semibold text-zinc-900 truncate">{tpl.name}</h3>
-                  <p className="text-xs text-zinc-500 truncate">{tpl.category}</p>
+              <div className="p-2 sm:p-3.5 space-y-2 sm:space-y-2.5 min-w-0">
+                <div className="min-w-0">
+                  <h3 className="text-xs sm:text-sm font-semibold text-zinc-900 truncate">{tpl.name}</h3>
+                  <p className="text-[10px] sm:text-xs text-zinc-500 truncate">{tpl.category}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => void createDocument(mode, tpl.id, { useSampleData: true })}
-                  className="w-full py-1.5 text-xs font-semibold text-white bg-[#1E40AF] rounded hover:bg-[#1D4ED8] cursor-pointer"
+                  className="w-full min-h-[32px] sm:min-h-0 py-1.5 text-[11px] sm:text-xs font-semibold text-white bg-[#1E40AF] rounded hover:bg-[#1D4ED8] cursor-pointer"
                 >
                   Open in Editor
                 </button>

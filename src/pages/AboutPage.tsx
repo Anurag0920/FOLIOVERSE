@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { COVER_LETTER_TEMPLATES, CV_TEMPLATES, RESUME_TEMPLATES } from '../data/templates';
 import { useAppStore } from '../store/useAppStore';
+import { BackButton } from '../components/BackButton';
 
 const PHILOSOPHY_ITEMS = [
   {
@@ -39,16 +40,19 @@ export const AboutPage: React.FC = () => {
   const { navigate } = useAppStore();
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-12">
+    <div className="max-w-4xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-6 sm:space-y-10">
+      <div>
+        <BackButton fallback={{ page: 'home' }} />
+      </div>
       {/* 1. About FOLIOVERSE */}
-      <header className="space-y-4 border-b border-zinc-200 pb-8">
+      <header className="space-y-3 sm:space-y-4 border-b border-zinc-200 pb-6 sm:pb-8">
         <div className="text-xs font-semibold uppercase tracking-wider text-[#1E40AF]">
           Background
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+        <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-zinc-900">
           About FOLIOVERSE
         </h1>
-        <p className="text-base text-zinc-600 leading-relaxed max-w-2xl">
+        <p className="text-sm sm:text-base text-zinc-600 leading-relaxed max-w-2xl">
           FOLIOVERSE is a document editor for creating, customizing, saving, and exporting resumes, CVs, and cover letters.
         </p>
       </header>
@@ -98,36 +102,36 @@ export const AboutPage: React.FC = () => {
         <h2 id="helps-you-do" className="font-display text-xl sm:text-2xl font-bold text-zinc-900">
           What FOLIOVERSE Helps You Do
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white border border-zinc-200 rounded-lg p-5 space-y-1">
-            <div className="font-display text-2xl font-bold text-zinc-900 tabular-nums">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+          <div className="bg-white border border-zinc-200 rounded-lg p-3 sm:p-5 space-y-0.5 sm:space-y-1">
+            <div className="font-display text-xl sm:text-2xl font-bold text-zinc-900 tabular-nums">
               {RESUME_TEMPLATES.length}
             </div>
-            <div className="text-sm font-medium text-zinc-900">Resume templates</div>
-            <p className="text-xs text-zinc-500 leading-relaxed">
+            <div className="text-[11px] sm:text-sm font-medium text-zinc-900 leading-snug">Resume templates</div>
+            <p className="hidden sm:block text-xs text-zinc-500 leading-relaxed">
               Single- and two-column layouts, including ATS-friendly structures.
             </p>
           </div>
-          <div className="bg-white border border-zinc-200 rounded-lg p-5 space-y-1">
-            <div className="font-display text-2xl font-bold text-zinc-900 tabular-nums">
+          <div className="bg-white border border-zinc-200 rounded-lg p-3 sm:p-5 space-y-0.5 sm:space-y-1">
+            <div className="font-display text-xl sm:text-2xl font-bold text-zinc-900 tabular-nums">
               {CV_TEMPLATES.length}
             </div>
-            <div className="text-sm font-medium text-zinc-900">CV templates</div>
-            <p className="text-xs text-zinc-500 leading-relaxed">
+            <div className="text-[11px] sm:text-sm font-medium text-zinc-900 leading-snug">CV templates</div>
+            <p className="hidden sm:block text-xs text-zinc-500 leading-relaxed">
               Multi-page layouts with page numbers and manual page breaks.
             </p>
           </div>
-          <div className="bg-white border border-zinc-200 rounded-lg p-5 space-y-1">
-            <div className="font-display text-2xl font-bold text-zinc-900 tabular-nums">
+          <div className="bg-white border border-zinc-200 rounded-lg p-3 sm:p-5 space-y-0.5 sm:space-y-1">
+            <div className="font-display text-xl sm:text-2xl font-bold text-zinc-900 tabular-nums">
               {COVER_LETTER_TEMPLATES.length}
             </div>
-            <div className="text-sm font-medium text-zinc-900">Cover letter templates</div>
-            <p className="text-xs text-zinc-500 leading-relaxed">
+            <div className="text-[11px] sm:text-sm font-medium text-zinc-900 leading-snug">Cover letter templates</div>
+            <p className="hidden sm:block text-xs text-zinc-500 leading-relaxed">
               Structured letters with optional resume style matching and sender copying.
             </p>
           </div>
         </div>
-        <div className="bg-white border border-zinc-200 rounded-lg p-6">
+        <div className="bg-white border border-zinc-200 rounded-lg p-4 sm:p-6">
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 text-sm text-zinc-700 leading-relaxed list-disc pl-5">
             <li>Create and maintain separate document versions in My Documents.</li>
             <li>Add, rename, hide, duplicate, and reorder sections.</li>
@@ -144,19 +148,19 @@ export const AboutPage: React.FC = () => {
         <h2 id="philosophy" className="font-display text-xl sm:text-2xl font-bold text-zinc-900">
           Our Philosophy
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           {PHILOSOPHY_ITEMS.map((item, idx) => (
             <div
               key={item.title}
-              className={`bg-white border border-zinc-200 rounded-lg p-5 space-y-1.5 ${
+              className={`bg-white border border-zinc-200 rounded-lg p-4 sm:p-5 space-y-1.5 ${
                 idx === PHILOSOPHY_ITEMS.length - 1 ? 'sm:col-span-2' : ''
               }`}
             >
               <div className="font-mono text-[11px] text-[#1E40AF] tabular-nums">
                 0{idx + 1}
               </div>
-              <h3 className="font-display text-base font-semibold text-zinc-900">{item.title}</h3>
-              <p className="text-sm text-zinc-600 leading-relaxed">{item.body}</p>
+              <h3 className="font-display text-[15px] sm:text-base font-semibold text-zinc-900">{item.title}</h3>
+              <p className="text-[13px] sm:text-sm text-zinc-600 leading-relaxed">{item.body}</p>
             </div>
           ))}
         </div>
@@ -165,15 +169,15 @@ export const AboutPage: React.FC = () => {
       {/* 7. Access & Data */}
       <section
         aria-labelledby="open-access"
-        className="bg-white border border-zinc-200 rounded-lg p-6 sm:p-8 space-y-3"
+        className="bg-white border border-zinc-200 rounded-lg p-4 sm:p-8 space-y-2.5 sm:space-y-3"
       >
-        <h2 id="open-access" className="font-display text-xl font-bold text-zinc-900">
+        <h2 id="open-access" className="font-display text-lg sm:text-xl font-bold text-zinc-900">
           Access &amp; Privacy
         </h2>
-        <p className="text-sm sm:text-[15px] text-zinc-700 leading-relaxed">
+        <p className="text-[13px] sm:text-[15px] text-zinc-700 leading-relaxed">
           All editing, design, and export features are available without subscriptions, feature locks, or export fees.
         </p>
-        <p className="text-sm text-zinc-600 leading-relaxed">
+        <p className="text-[13px] sm:text-sm text-zinc-600 leading-relaxed">
           Saved documents remain in your browser and can be exported as PDF files or JSON backups at any time.
         </p>
       </section>
@@ -188,11 +192,11 @@ export const AboutPage: React.FC = () => {
             FOLIOVERSE is designed for anyone who needs straightforward, editable professional documents:
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {AUDIENCE_ITEMS.map((label) => (
             <div
               key={label}
-              className="bg-white border border-zinc-200 rounded-md px-4 py-3 text-sm text-zinc-800"
+              className="bg-white border border-zinc-200 rounded-md px-3.5 py-2.5 sm:px-4 sm:py-3 text-[13px] sm:text-sm text-zinc-800"
             >
               {label}
             </div>
@@ -201,11 +205,11 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* 9. Creator & Ownership */}
-      <section aria-labelledby="creator-ownership" className="bg-white border border-zinc-200 rounded-lg p-6 sm:p-8 space-y-2">
-        <h2 id="creator-ownership" className="font-display text-lg font-bold text-zinc-900">
+      <section aria-labelledby="creator-ownership" className="bg-white border border-zinc-200 rounded-lg p-4 sm:p-8 space-y-2">
+        <h2 id="creator-ownership" className="font-display text-base sm:text-lg font-bold text-zinc-900">
           Creator &amp; Ownership
         </h2>
-        <p className="text-sm text-zinc-700 leading-relaxed">
+        <p className="text-[13px] sm:text-sm text-zinc-700 leading-relaxed">
           FOLIOVERSE is created and maintained by <span className="font-semibold text-zinc-900">Anurag Chaudhary</span>.
         </p>
         <p className="text-xs text-zinc-500">

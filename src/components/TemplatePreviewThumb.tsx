@@ -138,6 +138,7 @@ interface TemplatePreviewThumbProps {
   template: ResumeTemplate | CoverLetterTemplate;
   type: 'resume' | 'cv' | 'cover-letter';
   width?: number;
+  fluid?: boolean;
   lazy?: boolean;
   pageNumber?: 1 | 2;
   useExtendedSample?: boolean;
@@ -147,12 +148,29 @@ export const TemplatePreviewThumb: React.FC<TemplatePreviewThumbProps> = React.m
   template,
   type,
   width = 240,
+  fluid = false,
   lazy = false,
   pageNumber = 1,
   useExtendedSample = false,
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(!lazy);
+  const [measuredWidth, setMeasuredWidth] = useState<number>(width);
+
+  useEffect(() => {
+    if (!fluid) return;
+    const node = hostRef.current;
+    if (!node) return;
+    const update = () => {
+      const next = Math.round(node.getBoundingClientRect().width);
+      if (next > 0) setMeasuredWidth(next);
+    };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(update);
+    ro.observe(node);
+    return () => ro.disconnect();
+  }, [fluid]);
 
   useEffect(() => {
     if (!lazy || visible) return;
@@ -226,15 +244,18 @@ export const TemplatePreviewThumb: React.FC<TemplatePreviewThumbProps> = React.m
   }, [template, type, pageNumber, useExtendedSample]);
 
   // A4 width at 96dpi is ~793.7px, height is ~1122.5px
-  const zoom = width / 793.7;
+  const renderWidth = fluid ? measuredWidth : width;
+  const zoom = renderWidth / 793.7;
   const height = Math.round(1122.5 * zoom);
 
   return (
     <div
       ref={hostRef}
       aria-hidden="true"
-      className="relative overflow-hidden bg-white select-none pointer-events-none"
-      style={{ width, height }}
+      className={`relative overflow-hidden bg-white select-none pointer-events-none ${
+        fluid ? 'w-full aspect-[210/297]' : ''
+      }`}
+      style={fluid ? undefined : { width, height }}
     >
       {visible ? (
         <DocumentRenderer

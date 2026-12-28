@@ -206,7 +206,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       {label && <label className="block text-xs font-medium text-zinc-700 mb-1.5">{label}</label>}
       <div className="border border-zinc-200 rounded-md bg-white overflow-hidden focus-within:border-[#1E40AF] transition-colors">
         <div
-          className="flex flex-wrap items-center gap-0.5 px-1.5 py-1 bg-zinc-50 border-b border-zinc-200"
+          className="flex flex-nowrap md:flex-wrap items-center gap-0.5 px-1.5 py-1 bg-zinc-50 border-b border-zinc-200 overflow-x-auto md:overflow-visible ff-no-scrollbar"
           role="toolbar"
           aria-label={label ? `${label} formatting` : 'Text formatting'}
         >
@@ -222,7 +222,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   e.preventDefault();
                   btn.action();
                 }}
-                className="p-1 rounded text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/70 transition-colors cursor-pointer"
+                className="p-1.5 md:p-1 shrink-0 rounded text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/70 transition-colors cursor-pointer"
               >
                 <Icon className="w-3.5 h-3.5" />
               </button>
@@ -238,7 +238,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               if (val) applyFontSize(val);
               e.target.value = '';
             }}
-            className="ml-1 px-1.5 py-0.5 text-[11px] bg-white border border-zinc-200 rounded text-zinc-700 outline-none cursor-pointer"
+            className="ml-1 shrink-0 px-1.5 py-0.5 text-[11px] bg-white border border-zinc-200 rounded text-zinc-700 outline-none cursor-pointer"
           >
             <option value="">Size</option>
             <option value="8.75pt">Small</option>

@@ -90,6 +90,15 @@ h1, h2, h3, h4, .font-display {
   background: #A8A8A0;
 }
 
+/* Hide scrollbar on horizontal mobile swipe strips */
+.ff-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.ff-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Accessible focus outlines */
 button:focus-visible,
 a:focus-visible,

@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, Search, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import { BackButton } from '../components/BackButton';
 import {
   FAQ_ITEMS,
   HELP_CATEGORIES,
@@ -59,17 +60,20 @@ export const HelpPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-14">
+    <div className="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-6 sm:space-y-10">
+      <div>
+        <BackButton fallback={{ page: 'home' }} />
+      </div>
       {/* Header */}
-      <header className="space-y-4 border-b border-zinc-200 pb-8">
+      <header className="space-y-3 sm:space-y-4 border-b border-zinc-200 pb-6 sm:pb-8">
         <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1E40AF]">
           <BookOpen className="w-3.5 h-3.5" />
           User Guide &amp; Reference
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+        <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-zinc-900">
           Help &amp; Guide
         </h1>
-        <p className="text-sm sm:text-[15px] text-zinc-600 leading-relaxed max-w-2xl">
+        <p className="text-[13px] sm:text-[15px] text-zinc-600 leading-relaxed max-w-2xl">
           Practical answers and step-by-step instructions for creating, customizing, saving, backing up, printing, and exporting resumes, CVs, and cover letters in FOLIOVERSE.
         </p>
         <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -165,14 +169,14 @@ export const HelpPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="FAQ categories"
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible pb-1 ff-no-scrollbar"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategory === 'All'}
             onClick={() => setSelectedCategory('All')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'All'
                 ? 'bg-zinc-900 text-white'
                 : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900'
@@ -190,7 +194,7 @@ export const HelpPage: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#1E40AF] text-white'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900'
@@ -234,7 +238,7 @@ export const HelpPage: React.FC = () => {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleFaq(item.id)}
-                    className="w-full px-5 py-4 flex items-start justify-between gap-4 text-left hover:bg-zinc-50/70 transition-colors cursor-pointer"
+                    className="w-full px-3.5 py-3 sm:px-5 sm:py-4 flex items-start justify-between gap-3 sm:gap-4 text-left hover:bg-zinc-50/70 transition-colors cursor-pointer"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
@@ -258,7 +262,7 @@ export const HelpPage: React.FC = () => {
                       id={panelId}
                       role="region"
                       aria-label={item.question}
-                      className="ff-reveal px-5 pb-5 pt-0 space-y-3 text-sm text-zinc-600 leading-relaxed"
+                      className="ff-reveal px-3.5 pb-4 sm:px-5 sm:pb-5 pt-0 space-y-2.5 sm:space-y-3 text-[13px] sm:text-sm text-zinc-600 leading-relaxed"
                     >
                       {item.answers.map((paragraph, idx) => (
                         <p key={idx} className="max-w-3xl">
@@ -315,13 +319,13 @@ export const HelpPage: React.FC = () => {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setExpandedGuideId(isOpen ? null : guide.id)}
-                  className="w-full p-5 flex items-start justify-between gap-3 text-left hover:bg-zinc-50/70 transition-colors cursor-pointer"
+                  className="w-full p-3.5 sm:p-5 flex items-start justify-between gap-3 text-left hover:bg-zinc-50/70 transition-colors cursor-pointer"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="font-mono text-[11px] text-[#1E40AF] tabular-nums">
                       Guide {String(index + 1).padStart(2, '0')}
                     </div>
-                    <h3 className="font-display text-base font-semibold text-zinc-900 leading-snug">
+                    <h3 className="font-display text-[15px] sm:text-base font-semibold text-zinc-900 leading-snug">
                       {guide.title}
                     </h3>
                     <p className="text-xs text-zinc-500 leading-relaxed">{guide.summary}</p>
@@ -334,7 +338,7 @@ export const HelpPage: React.FC = () => {
                 </button>
 
                 {isOpen && (
-                  <div id={panelId} className="ff-reveal px-5 pb-5 pt-1 border-t border-zinc-100 space-y-4">
+                  <div id={panelId} className="ff-reveal px-3.5 pb-4 sm:px-5 sm:pb-5 pt-1 border-t border-zinc-100 space-y-3.5 sm:space-y-4">
                     <ol className="space-y-2.5 pt-2">
                       {guide.steps.map((step, stepIdx) => (
                         <li key={stepIdx} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-zinc-700 leading-relaxed">

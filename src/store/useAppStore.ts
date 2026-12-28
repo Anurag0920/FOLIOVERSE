@@ -22,6 +22,13 @@ import {
   routeToHash,
 } from '../utils/documentUtils';
 import {
+  createInitialNavHistory,
+  NavHistoryState,
+  pushNavHistory,
+  resolveBackAction,
+  syncNavHistoryOnHashChange,
+} from '../utils/navigationHistory';
+import {
   resetDocumentToTemplateDefaults,
   switchTemplatePreservingContent,
 } from '../engine/templateEngine';
@@ -84,6 +91,7 @@ function formatStorageError(err: unknown): string {
 
 interface AppState {
   route: AppRoute;
+  navHistory: NavHistoryState;
   documents: FolioDocument[];
   activeDocumentId: string | null;
   preferences: WorkspacePreferences;
@@ -99,7 +107,9 @@ interface AppState {
 
   // Actions
   init: () => Promise<void>;
-  navigate: (route: AppRoute) => void;
+  navigate: (route: AppRoute, options?: { replace?: boolean }) => void;
+  syncRouteFromHash: (route: AppRoute) => void;
+  goBack: (fallback?: AppRoute) => void;
   showToast: (message: string, tone?: ToastMessage['tone']) => void;
   dismissToast: () => void;
   dismissRecoveredBanner: () => void;
@@ -338,6 +348,7 @@ function migrateUnmodifiedSampleDoc(doc: FolioDocument): FolioDocument | null {
 
 export const useAppStore = create<AppState>((set, get) => ({
   route: parseRouteFromHash(typeof window !== 'undefined' ? window.location.hash : ''),
+  navHistory: createInitialNavHistory(),
   documents: [],
   activeDocumentId: null,
   preferences: DEFAULT_PREFERENCES,
@@ -472,15 +483,24 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  navigate: (route) => {
+  navigate: (route, options) => {
     if (pendingSaveMap.size > 0) {
       void get().flushSave({ silent: true });
     }
+    const currentRoute = get().route;
     const hash = routeToHash(route);
+    const nextHistory = options?.replace
+      ? get().navHistory
+      : pushNavHistory(get().navHistory, currentRoute, route);
+
     if (typeof window !== 'undefined' && window.location.hash !== hash) {
-      window.location.hash = hash;
+      if (options?.replace) {
+        window.history.replaceState(null, '', hash);
+      } else {
+        window.location.hash = hash;
+      }
     }
-    const nextState: Partial<AppState> = { route };
+    const nextState: Partial<AppState> = { route, navHistory: nextHistory };
     if (route.page === 'editor') {
       nextState.activeDocumentId = route.documentId;
       nextState.past = [];
@@ -507,7 +527,45 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
     }
     set(nextState);
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+    if (typeof window !== 'undefined' && routeToHash(currentRoute) !== hash) {
+      window.scrollTo({ top: 0 });
+    }
+  },
+
+  syncRouteFromHash: (route) => {
+    const currentRoute = get().route;
+    if (routeToHash(currentRoute) === routeToHash(route)) {
+      return;
+    }
+    if (pendingSaveMap.size > 0) {
+      void get().flushSave({ silent: true });
+    }
+    const nextHistory = syncNavHistoryOnHashChange(get().navHistory, currentRoute, route);
+    const nextState: Partial<AppState> = { route, navHistory: nextHistory };
+    if (route.page === 'editor') {
+      nextState.activeDocumentId = route.documentId;
+      nextState.past = [];
+      nextState.future = [];
+      lastHistoryGroup = null;
+      lastHistoryTimestamp = 0;
+    }
+    set(nextState);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0 });
+    }
+  },
+
+  goBack: (fallback) => {
+    if (pendingSaveMap.size > 0) {
+      void get().flushSave({ silent: true });
+    }
+    const action = resolveBackAction(get().navHistory, get().route, fallback);
+    if (action.type === 'history-back' && typeof window !== 'undefined') {
+      window.history.back();
+      return;
+    }
+    const target = action.type === 'fallback' ? action.target : fallback ?? { page: 'home' };
+    get().navigate(target);
   },
 
   showToast: (message, tone = 'info') => {

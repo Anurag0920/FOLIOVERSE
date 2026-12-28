@@ -55,6 +55,7 @@ export const EditorWorkspace: React.FC = () => {
     past,
     future,
     navigate,
+    goBack,
     createDocument,
     updateActiveDocument,
     applyTemplate,
@@ -120,6 +121,11 @@ export const EditorWorkspace: React.FC = () => {
         target?.tagName === 'TEXTAREA' ||
         target?.isContentEditable;
       if (inEditable) return;
+      if (e.key === 'Escape' && printPreview && !exportModalOpen && !photoModalOpen && !logoModalOpen && !sigModalOpen) {
+        e.preventDefault();
+        setPrintPreview(false);
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) redo();
@@ -131,7 +137,7 @@ export const EditorWorkspace: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo, redo, flushSave, showToast]);
+  }, [undo, redo, flushSave, showToast, printPreview, exportModalOpen, photoModalOpen, logoModalOpen, sigModalOpen]);
 
   // Persist lightweight editor session hints (active document, tabs, zoom)
   useEffect(() => {
@@ -152,7 +158,7 @@ export const EditorWorkspace: React.FC = () => {
   useEffect(() => {
     const w = window.innerWidth;
     if (w < 640) {
-      setZoom(0.42);
+      setZoom(Math.max(0.32, Math.min(0.6, Number(((w - 28) / 793.7).toFixed(2)))));
       setRightOpen(false);
     } else if (w < 1280) {
       setZoom(0.62);
@@ -240,18 +246,19 @@ export const EditorWorkspace: React.FC = () => {
   ];
 
   return (
-    <div className="h-screen flex flex-col bg-[#EFEFEA] overflow-hidden">
+    <div className="h-[100dvh] md:h-screen flex flex-col bg-[#EFEFEA] overflow-hidden">
       {/* Studio Top Bar */}
-      <header className="no-print h-14 px-3 sm:px-4 bg-white border-b border-zinc-200 flex items-center justify-between gap-2 sm:gap-3 shrink-0 z-20">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+      <header className="no-print h-12 md:h-14 px-2 sm:px-4 bg-white border-b border-zinc-200 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 z-20">
+        <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1">
           <button
             type="button"
             onClick={() => {
               void flushSave();
-              navigate({ page: 'documents' });
+              goBack({ page: 'documents' });
             }}
-            aria-label="Back to documents"
-            className="p-2 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 rounded-md shrink-0 cursor-pointer"
+            aria-label="Go back"
+            title="Back"
+            className="p-2 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF]/35 rounded-md shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -380,33 +387,69 @@ export const EditorWorkspace: React.FC = () => {
             type="button"
             onClick={handleOpenExport}
             aria-label="Export PDF"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#1E40AF] rounded-md hover:bg-[#1D4ED8] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-white bg-[#1E40AF] rounded-md hover:bg-[#1D4ED8] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Export PDF</span>
+            <span><span className="hidden sm:inline">Export </span>PDF</span>
           </button>
         </div>
       </header>
 
-      {/* Mobile 3-way Panel Switcher */}
-      <div className="no-print md:hidden flex items-center bg-white border-b border-zinc-200 px-3 py-1.5 gap-1.5 shrink-0">
-        {([
-          { id: 'edit', label: 'Content' },
-          { id: 'preview', label: 'Preview' },
-          { id: 'design', label: 'Design' },
-        ] as { id: MobileView; label: string }[]).map((m) => (
+      {/* Mobile 3-way Panel Switcher + Quick Undo/Redo (or Exit Print Preview bar) */}
+      {printPreview ? (
+        <div className="no-print md:hidden flex items-center justify-between bg-white border-b border-zinc-200 px-3 py-2 gap-2 shrink-0">
           <button
-            key={m.id}
             type="button"
-            onClick={() => setMobileView(m.id)}
-            className={`flex-1 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
-              mobileView === m.id ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700'
-            }`}
+            onClick={() => setPrintPreview(false)}
+            className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 text-xs font-medium text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 rounded-md cursor-pointer"
           >
-            {m.label}
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Back to Editor</span>
           </button>
-        ))}
-      </div>
+          <span className="text-xs font-medium text-zinc-500">Print Preview</span>
+        </div>
+      ) : (
+        <div className="no-print md:hidden flex items-center bg-white border-b border-zinc-200 px-2.5 py-1.5 gap-1.5 shrink-0">
+          <div className="flex-1 flex items-center gap-1">
+            {([
+              { id: 'edit', label: 'Content' },
+              { id: 'preview', label: 'Preview' },
+              { id: 'design', label: 'Design' },
+            ] as { id: MobileView; label: string }[]).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setMobileView(m.id)}
+                className={`flex-1 min-h-[34px] py-1.5 text-xs font-medium rounded-md cursor-pointer transition-colors ${
+                  mobileView === m.id ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-0.5 pl-1 border-l border-zinc-200 shrink-0">
+            <button
+              type="button"
+              onClick={undo}
+              disabled={past.length === 0}
+              aria-label="Undo"
+              className="min-w-[32px] min-h-[34px] inline-flex items-center justify-center text-zinc-600 hover:bg-zinc-100 rounded disabled:opacity-30 cursor-pointer"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={redo}
+              disabled={future.length === 0}
+              aria-label="Redo"
+              className="min-w-[32px] min-h-[34px] inline-flex items-center justify-center text-zinc-600 hover:bg-zinc-100 rounded disabled:opacity-30 cursor-pointer"
+            >
+              <Redo2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 3-Pane Studio Workspace */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
@@ -442,7 +485,7 @@ export const EditorWorkspace: React.FC = () => {
               })}
             </nav>
 
-            <div className="flex-1 overflow-y-auto ff-scroll p-3">
+            <div className="flex-1 overflow-y-auto ff-scroll p-3 pb-24 md:pb-3">
               {leftTab === 'content' && (
                 <ContentPanel
                   doc={doc}
@@ -531,12 +574,14 @@ export const EditorWorkspace: React.FC = () => {
                           }`}
                         >
                           <div className="flex justify-center bg-zinc-50 p-1.5 border-b border-zinc-100">
-                            <TemplatePreviewThumb
-                              template={tpl}
-                              type={doc.type === 'cover-letter' ? 'cover-letter' : doc.type}
-                              width={136}
-                              lazy
-                            />
+                            <div className="w-full overflow-hidden bg-white">
+                              <TemplatePreviewThumb
+                                template={tpl}
+                                type={doc.type === 'cover-letter' ? 'cover-letter' : doc.type}
+                                fluid
+                                lazy
+                              />
+                            </div>
                           </div>
                           <div className="px-2 py-1.5">
                             <div className="text-[11px] font-semibold text-zinc-900 truncate">
@@ -562,7 +607,7 @@ export const EditorWorkspace: React.FC = () => {
             mobileView === 'preview' || printPreview ? 'flex' : 'hidden'
           } md:flex flex-1 flex-col min-w-0 min-h-0 relative`}
         >
-          <div className="no-print h-10 px-3 sm:px-4 bg-[#E7E7E1] border-b border-zinc-300/60 flex items-center justify-between gap-2 text-xs text-zinc-600 shrink-0">
+          <div className="no-print h-9 md:h-10 px-2 sm:px-4 bg-[#E7E7E1] border-b border-zinc-300/60 flex items-center justify-between gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-zinc-600 shrink-0">
             <span className="truncate hidden sm:inline">
               {doc.type === 'cover-letter'
                 ? 'Cover Letter'
@@ -620,10 +665,18 @@ export const EditorWorkspace: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setZoom(rightOpen && window.innerWidth >= 1280 ? 0.72 : 0.82)}
+                onClick={() => {
+                  const w = window.innerWidth;
+                  if (w < 640) {
+                    setZoom(Math.max(0.32, Math.min(0.6, Number(((w - 28) / 793.7).toFixed(2)))));
+                  } else {
+                    setZoom(rightOpen && w >= 1280 ? 0.72 : 0.82);
+                  }
+                }}
                 className="text-[11px] text-zinc-700 hover:underline pl-0.5 cursor-pointer"
               >
-                Reset
+                <span className="sm:hidden">Fit</span>
+                <span className="hidden sm:inline">Reset</span>
               </button>
             </div>
           </div>
@@ -639,7 +692,7 @@ export const EditorWorkspace: React.FC = () => {
               );
               if (estPage !== currentPage) setCurrentPage(estPage);
             }}
-            className="print-only-container flex-1 overflow-auto ff-scroll p-5 sm:p-8 flex justify-center items-start"
+            className="print-only-container flex-1 overflow-auto ff-scroll p-3 sm:p-8 flex justify-center items-start"
           >
             <div
               className="print-scale-reset"
@@ -694,7 +747,7 @@ export const EditorWorkspace: React.FC = () => {
               })}
             </nav>
 
-            <div className="flex-1 overflow-y-auto ff-scroll p-3">
+            <div className="flex-1 overflow-y-auto ff-scroll p-3 pb-24 md:pb-3">
               {rightTab === 'design' && (
                 <DesignPanel
                   doc={doc}

@@ -110,7 +110,7 @@ export default function App() {
     initialized,
     toast,
     init,
-    navigate,
+    syncRouteFromHash,
     dismissToast,
     flushSave,
     setConnectivityStatus,
@@ -122,11 +122,11 @@ export default function App() {
 
   useEffect(() => {
     const onHashChange = () => {
-      navigate(parseRouteFromHash(window.location.hash));
+      syncRouteFromHash(parseRouteFromHash(window.location.hash));
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [navigate]);
+  }, [syncRouteFromHash]);
 
   useEffect(() => {
     if (typeof document === 'undefined' || document.body.classList.contains('ff-printing')) return;

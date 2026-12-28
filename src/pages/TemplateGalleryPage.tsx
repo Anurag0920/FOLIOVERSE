@@ -27,6 +27,7 @@ import {
 import { ARCHETYPE_LABELS, findAnyTemplate } from '../engine/templateEngine';
 import { useAppStore } from '../store/useAppStore';
 import { TemplatePreviewThumb } from '../components/TemplatePreviewThumb';
+import { BackButton } from '../components/BackButton';
 
 type GalleryEntry = {
   id: string;
@@ -62,6 +63,7 @@ export const TemplateGalleryPage: React.FC = () => {
 
   React.useEffect(() => {
     if (!previewItem && !compareOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (previewItem) setPreviewItem(null);
@@ -69,7 +71,10 @@ export const TemplateGalleryPage: React.FC = () => {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus?.();
+    };
   }, [previewItem, compareOpen]);
 
   const allEntries: GalleryEntry[] = useMemo(() => {
@@ -141,7 +146,11 @@ export const TemplateGalleryPage: React.FC = () => {
   const openPreview = (entry: GalleryEntry) => {
     setPreviewItem(entry);
     setPreviewPage(1);
-    setPreviewZoom(window.innerWidth < 640 ? 0.42 : 0.68);
+    setPreviewZoom(
+      window.innerWidth < 640
+        ? Math.max(0.32, Math.min(0.6, (window.innerWidth - 40) / 793.7))
+        : 0.68
+    );
   };
 
   const compareEntries = compareIds
@@ -174,13 +183,16 @@ export const TemplateGalleryPage: React.FC = () => {
   const previewWidthPx = Math.round(793.7 * previewZoom);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 pb-24">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-3.5 sm:space-y-6 pb-20 sm:pb-24">
+      <div>
+        <BackButton fallback={{ page: 'home' }} />
+      </div>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900">
+          <h1 className="font-display text-xl sm:text-3xl font-bold text-zinc-900">
             Template Gallery
           </h1>
-          <p className="text-sm text-zinc-600 mt-1 tabular-nums">
+          <p className="text-xs sm:text-sm text-zinc-600 mt-0.5 sm:mt-1 tabular-nums">
             Showing {displayed.length} of {filtered.length} matching templates ·{' '}
             {ALL_RESUME_CV_TEMPLATES.filter((t) => t.documentType === 'resume').length} Resumes ·{' '}
             {ALL_RESUME_CV_TEMPLATES.filter((t) => t.documentType === 'cv').length} CVs ·{' '}
@@ -230,15 +242,15 @@ export const TemplateGalleryPage: React.FC = () => {
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white border border-zinc-200 rounded-lg p-3.5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-zinc-100 rounded-md">
+      <div className="bg-white border border-zinc-200 rounded-lg p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 sm:gap-3">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-1 p-1 bg-zinc-100 rounded-md overflow-x-auto ff-no-scrollbar max-w-full">
             {([
-              { id: 'all', label: `All (${allEntries.length})` },
-              { id: 'resume', label: `Resumes (${ALL_RESUME_CV_TEMPLATES.filter((t) => t.documentType === 'resume').length})` },
-              { id: 'cv', label: `CVs (${ALL_RESUME_CV_TEMPLATES.filter((t) => t.documentType === 'cv').length})` },
-              { id: 'cover-letter', label: `Cover Letters (${COVER_LETTER_TEMPLATES.length})` },
-            ] as { id: DocumentType | 'all'; label: string }[]).map((tab) => (
+              { id: 'all', label: 'All', count: allEntries.length },
+              { id: 'resume', label: 'Resumes', count: ALL_RESUME_CV_TEMPLATES.filter((t) => t.documentType === 'resume').length },
+              { id: 'cv', label: 'CVs', count: ALL_RESUME_CV_TEMPLATES.filter((t) => t.documentType === 'cv').length },
+              { id: 'cover-letter', label: 'Cover Letters', count: COVER_LETTER_TEMPLATES.length },
+            ] as { id: DocumentType | 'all'; label: string; count: number }[]).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -248,16 +260,17 @@ export const TemplateGalleryPage: React.FC = () => {
                   setLayoutFilter('all');
                   setVisibleCount(24);
                 }}
-                className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap cursor-pointer ${
+                className={`flex-1 sm:flex-none px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium rounded whitespace-nowrap shrink-0 cursor-pointer text-center ${
                   typeFilter === tab.id ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
                 }`}
               >
                 {tab.label}
+                <span className="hidden sm:inline"> ({tab.count})</span>
               </button>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
             <select
               aria-label="Filter by layout structure"
               value={layoutFilter}
@@ -265,7 +278,7 @@ export const TemplateGalleryPage: React.FC = () => {
                 setLayoutFilter(e.target.value);
                 setVisibleCount(24);
               }}
-              className="px-2.5 py-1.5 bg-zinc-50 border border-zinc-200 rounded outline-none"
+              className="w-full sm:w-auto min-w-0 px-2 sm:px-2.5 py-1.5 bg-zinc-50 border border-zinc-200 rounded outline-none text-[11px] sm:text-xs"
             >
               <option value="all">All Layouts</option>
               {(Object.keys(ARCHETYPE_LABELS) as LayoutArchetype[]).map((key) => (
@@ -282,9 +295,9 @@ export const TemplateGalleryPage: React.FC = () => {
                 setPageFilter(e.target.value as 'all' | '1' | 'multi');
                 setVisibleCount(24);
               }}
-              className="px-2.5 py-1.5 bg-zinc-50 border border-zinc-200 rounded outline-none"
+              className="w-full sm:w-auto min-w-0 px-2 sm:px-2.5 py-1.5 bg-zinc-50 border border-zinc-200 rounded outline-none text-[11px] sm:text-xs"
             >
-              <option value="all">All Page Counts</option>
+              <option value="all">All Pages</option>
               <option value="1">1-Page</option>
               <option value="multi">Multi-Page</option>
             </select>
@@ -296,7 +309,7 @@ export const TemplateGalleryPage: React.FC = () => {
                 setVisibleCount(24);
               }}
               aria-pressed={atsOnly}
-              className={`px-3 py-1.5 rounded border font-medium whitespace-nowrap cursor-pointer ${
+              className={`col-span-2 sm:col-span-1 px-3 py-1.5 rounded border font-medium whitespace-nowrap cursor-pointer text-[11px] sm:text-xs ${
                 atsOnly
                   ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
                   : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
@@ -307,14 +320,14 @@ export const TemplateGalleryPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-zinc-100">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 pt-2 border-t border-zinc-100 overflow-x-auto sm:overflow-visible ff-no-scrollbar">
           <button
             type="button"
             onClick={() => {
               setCatFilter('all');
               setVisibleCount(24);
             }}
-            className={`px-2.5 py-1 text-xs rounded border cursor-pointer ${
+            className={`px-2.5 py-1 text-[11px] sm:text-xs rounded border whitespace-nowrap shrink-0 cursor-pointer ${
               catFilter === 'all'
                 ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF] font-medium'
                 : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
@@ -330,7 +343,7 @@ export const TemplateGalleryPage: React.FC = () => {
                 setCatFilter(cat);
                 setVisibleCount(24);
               }}
-              className={`px-2.5 py-1 text-xs rounded border cursor-pointer tabular-nums ${
+              className={`px-2.5 py-1 text-[11px] sm:text-xs rounded border whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 catFilter === cat
                   ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF] font-medium'
                   : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
@@ -355,13 +368,13 @@ export const TemplateGalleryPage: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5">
           {displayed.map((entry) => {
             const selectedForCompare = compareIds.includes(entry.id);
             return (
               <div
                 key={entry.id}
-                className={`bg-white border rounded-lg overflow-hidden flex flex-col transition-colors ${
+                className={`bg-white border rounded-lg overflow-hidden flex flex-col transition-colors min-w-0 ${
                   selectedForCompare ? 'border-[#1E40AF] ring-1 ring-blue-100' : 'border-zinc-200'
                 }`}
               >
@@ -369,28 +382,30 @@ export const TemplateGalleryPage: React.FC = () => {
                   type="button"
                   onClick={() => openPreview(entry)}
                   aria-label={`Preview ${entry.name}`}
-                  className="bg-[#EFEFEA] p-4 flex justify-center border-b border-zinc-200 hover:bg-[#E7E7E0] transition-colors cursor-pointer"
+                  className="bg-[#EFEFEA] p-1.5 sm:p-4 flex justify-center border-b border-zinc-200 hover:bg-[#E7E7E0] transition-colors cursor-pointer"
                 >
-                  <TemplatePreviewThumb
-                    template={entry.template}
-                    type={entry.type}
-                    width={196}
-                    lazy
-                  />
+                  <div className="w-full sm:w-[196px] shadow-[0_1px_2px_rgba(0,0,0,0.06)] bg-white overflow-hidden">
+                    <TemplatePreviewThumb
+                      template={entry.template}
+                      type={entry.type}
+                      fluid
+                      lazy
+                    />
+                  </div>
                 </button>
-                <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
-                  <div>
-                    <h3 className="text-sm font-semibold text-zinc-900 truncate">{entry.name}</h3>
-                    <p className="text-xs text-zinc-500 truncate mt-0.5">
+                <div className="p-2 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 sm:gap-2.5 min-w-0">
+                  <div className="min-w-0">
+                    <h3 className="text-xs sm:text-sm font-semibold text-zinc-900 truncate leading-snug">{entry.name}</h3>
+                    <p className="text-[10px] sm:text-xs text-zinc-500 truncate mt-0.5">
                       {entry.type === 'cover-letter' ? 'Cover Letter' : entry.type === 'cv' ? 'CV' : 'Resume'} · {entry.category}
                       {entry.atsFriendly ? ' · ATS' : ''}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1 sm:gap-1.5">
                     <button
                       type="button"
                       onClick={() => void createDocument(entry.type, entry.id, { useSampleData: true })}
-                      className="flex-1 py-1.5 text-xs font-semibold text-white bg-[#1E40AF] rounded hover:bg-[#1D4ED8] cursor-pointer"
+                      className="flex-1 min-w-0 min-h-[32px] sm:min-h-0 py-1.5 text-[11px] sm:text-xs font-semibold text-white bg-[#1E40AF] rounded hover:bg-[#1D4ED8] cursor-pointer"
                     >
                       Select
                     </button>
@@ -398,17 +413,17 @@ export const TemplateGalleryPage: React.FC = () => {
                       type="button"
                       onClick={() => openPreview(entry)}
                       aria-label={`Inspect ${entry.name}`}
-                      className="px-2 py-1.5 text-xs font-medium text-zinc-700 border border-zinc-200 rounded hover:bg-zinc-50 inline-flex items-center gap-1 cursor-pointer"
+                      className="min-h-[32px] min-w-[32px] sm:min-h-0 sm:min-w-0 px-1.5 sm:px-2 py-1.5 text-xs font-medium text-zinc-700 border border-zinc-200 rounded hover:bg-zinc-50 inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      Preview
+                      <span className="hidden sm:inline">Preview</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => toggleCompare(entry.id)}
                       aria-label={`${selectedForCompare ? 'Remove' : 'Compare'} ${entry.name}`}
                       title={selectedForCompare ? 'Remove from comparison' : 'Add to side-by-side comparison'}
-                      className={`p-1.5 rounded border cursor-pointer ${
+                      className={`min-h-[32px] min-w-[32px] sm:min-h-0 sm:min-w-0 p-1.5 rounded border inline-flex items-center justify-center cursor-pointer shrink-0 ${
                         selectedForCompare
                           ? 'border-[#1E40AF] bg-blue-50 text-[#1E40AF]'
                           : 'border-zinc-200 text-zinc-500 hover:bg-zinc-50'
@@ -438,45 +453,47 @@ export const TemplateGalleryPage: React.FC = () => {
 
       {/* Floating Comparison Bar */}
       {compareEntries.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-zinc-900 text-white px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-4 text-xs">
-          <span className="tabular-nums font-medium">
-            {compareEntries.length}/3 selected to compare
+        <div className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] sm:w-auto max-w-md sm:max-w-none bg-zinc-900 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-xl flex items-center justify-between sm:justify-start gap-2 sm:gap-4 text-[11px] sm:text-xs">
+          <span className="tabular-nums font-medium whitespace-nowrap">
+            {compareEntries.length}/3 selected
           </span>
-          <button
-            type="button"
-            onClick={() => setCompareOpen(true)}
-            disabled={compareEntries.length < 2}
-            className="px-3 py-1 bg-[#1E40AF] hover:bg-[#1D4ED8] disabled:opacity-45 rounded font-semibold cursor-pointer"
-          >
-            Compare Side-by-Side
-          </button>
-          <button
-            type="button"
-            onClick={() => setCompareIds([])}
-            className="text-zinc-300 hover:text-white cursor-pointer"
-          >
-            Clear
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCompareOpen(true)}
+              disabled={compareEntries.length < 2}
+              className="px-2.5 sm:px-3 py-1.5 sm:py-1 bg-[#1E40AF] hover:bg-[#1D4ED8] disabled:opacity-45 rounded font-semibold cursor-pointer whitespace-nowrap"
+            >
+              Compare<span className="hidden sm:inline"> Side-by-Side</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCompareIds([])}
+              className="px-1 text-zinc-300 hover:text-white cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
         </div>
       )}
 
       {/* Full Template Preview Modal */}
       {previewItem && (
         <div
-          className="ff-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-5"
+          className="ff-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-5"
           role="dialog"
           aria-modal="true"
           aria-label={`Preview ${previewItem.name}`}
           onClick={() => setPreviewItem(null)}
         >
           <div
-            className="ff-modal-panel bg-white rounded-lg border border-zinc-200 max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+            className="ff-modal-panel bg-white rounded-lg border border-zinc-200 max-w-6xl w-full max-h-[94dvh] sm:max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 shrink-0">
+            <div className="flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 sm:py-3.5 border-b border-zinc-200 shrink-0">
               <div className="min-w-0">
-                <h2 className="text-base font-semibold text-zinc-900 truncate">{previewItem.name}</h2>
-                <p className="text-xs text-zinc-500 truncate">
+                <h2 className="text-sm sm:text-base font-semibold text-zinc-900 truncate">{previewItem.name}</h2>
+                <p className="text-[11px] sm:text-xs text-zinc-500 truncate">
                   {previewItem.category} · {previewItem.description}
                 </p>
               </div>
@@ -531,7 +548,7 @@ export const TemplateGalleryPage: React.FC = () => {
 
             <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
               {/* Live Paper Preview */}
-              <div className="flex-1 overflow-auto bg-[#EFEFEA] p-6 flex justify-center items-start ff-scroll">
+              <div className="flex-1 overflow-auto bg-[#EFEFEA] p-3 sm:p-6 flex justify-center items-start ff-scroll min-h-[240px]">
                 <div className="shadow-md bg-white">
                   <TemplatePreviewThumb
                     template={previewItem.template}
@@ -544,7 +561,7 @@ export const TemplateGalleryPage: React.FC = () => {
               </div>
 
               {/* Template Details Panel */}
-              <aside className="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-zinc-200 p-5 overflow-y-auto space-y-5 shrink-0">
+              <aside className="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-zinc-200 p-3.5 sm:p-5 max-h-[42dvh] lg:max-h-none overflow-y-auto space-y-3.5 sm:space-y-5 shrink-0">
                 <div className="space-y-2.5 text-xs">
                   <h3 className="text-xs font-semibold text-zinc-900">Template Details</h3>
                   <dl className="divide-y divide-zinc-100">
@@ -663,17 +680,19 @@ export const TemplateGalleryPage: React.FC = () => {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-auto p-6 bg-[#EFEFEA]">
+            <div className="flex-1 overflow-auto p-3 sm:p-6 bg-[#EFEFEA]">
               <div
-                className="grid gap-6"
-                style={{ gridTemplateColumns: `repeat(${compareEntries.length}, minmax(260px, 1fr))` }}
+                className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-[var(--cmp-cols)]"
+                style={{ '--cmp-cols': `repeat(${compareEntries.length}, minmax(260px, 1fr))` } as React.CSSProperties}
               >
                 {compareEntries.map((entry) => {
                   const full = findAnyTemplate(entry.id);
                   return (
                     <div key={entry.id} className="bg-white border border-zinc-200 rounded-lg overflow-hidden flex flex-col">
-                      <div className="bg-zinc-50 p-4 flex justify-center border-b border-zinc-200">
-                        <TemplatePreviewThumb template={entry.template} type={entry.type} width={250} />
+                      <div className="bg-zinc-50 p-3 sm:p-4 flex justify-center border-b border-zinc-200">
+                        <div className="w-full max-w-[250px] overflow-hidden bg-white shadow-xs">
+                          <TemplatePreviewThumb template={entry.template} type={entry.type} fluid />
+                        </div>
                       </div>
                       <div className="p-4 space-y-3 text-xs flex-1 flex flex-col justify-between">
                         <div className="space-y-1.5">

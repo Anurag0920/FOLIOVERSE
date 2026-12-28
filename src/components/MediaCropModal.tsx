@@ -148,17 +148,17 @@ export const MediaCropModal: React.FC<MediaCropModalProps> = ({
 
   return (
     <div
-      className="ff-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="ff-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className="ff-modal-panel bg-white rounded-lg border border-zinc-200 w-full max-w-md overflow-hidden shadow-xl"
+        className="ff-modal-panel bg-white rounded-lg border border-zinc-200 w-full max-w-md max-h-[94dvh] flex flex-col overflow-hidden shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200">
+        <div className="flex items-center justify-between px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-zinc-200 shrink-0">
           <h3 className="text-sm font-semibold text-zinc-900">{title}</h3>
           <button
             type="button"
@@ -170,7 +170,7 @@ export const MediaCropModal: React.FC<MediaCropModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto ff-scroll p-3.5 sm:p-5 space-y-4">
           <input
             ref={fileInputRef}
             type="file"
@@ -203,7 +203,7 @@ export const MediaCropModal: React.FC<MediaCropModalProps> = ({
               <div className="flex flex-col items-center gap-3">
                 <div
                   className="relative overflow-hidden bg-zinc-100 border border-zinc-300 cursor-grab active:cursor-grabbing select-none"
-                  style={{ width: frameDims.w, height: frameDims.h, borderRadius }}
+                  style={{ width: frameDims.w, maxWidth: '100%', aspectRatio: `${frameDims.w} / ${frameDims.h}`, borderRadius }}
                   onPointerDown={(e) => {
                     setDragging(true);
                     dragStart.current = { x: e.clientX, y: e.clientY, ox: offsetX, oy: offsetY };
@@ -264,7 +264,7 @@ export const MediaCropModal: React.FC<MediaCropModalProps> = ({
 
               {allowShape && (
                 <div className="space-y-2.5 pt-1">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-zinc-700">Frame shape</span>
                     <div className="flex items-center gap-1 p-0.5 bg-zinc-100 rounded-md">
                       {(['circle', 'rounded', 'square'] as PhotoShape[]).map((s) => (
@@ -281,7 +281,7 @@ export const MediaCropModal: React.FC<MediaCropModalProps> = ({
                       ))}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-zinc-700">Aspect ratio</span>
                     <div className="flex items-center gap-1 p-0.5 bg-zinc-100 rounded-md">
                       {(['1:1', '4:5', '16:9', 'free'] as AspectRatioPreset[]).map((ar) => (
@@ -312,7 +312,7 @@ export const MediaCropModal: React.FC<MediaCropModalProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-3 bg-zinc-50 border-t border-zinc-200">
+        <div className="flex items-center justify-end gap-2 px-3.5 sm:px-5 py-3 bg-zinc-50 border-t border-zinc-200 shrink-0">
           <button
             type="button"
             onClick={onClose}

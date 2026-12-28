@@ -112,17 +112,17 @@ export const SignaturePadModal: React.FC<SignaturePadModalProps> = ({ open, onCl
 
   return (
     <div
-      className="ff-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="ff-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Add signature"
       onClick={onClose}
     >
       <div
-        className="ff-modal-panel bg-white rounded-lg border border-zinc-200 w-full max-w-lg overflow-hidden shadow-xl"
+        className="ff-modal-panel bg-white rounded-lg border border-zinc-200 w-full max-w-lg max-h-[94dvh] flex flex-col overflow-hidden shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200">
+        <div className="flex items-center justify-between px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-zinc-200 shrink-0">
           <h3 className="text-sm font-semibold text-zinc-900">Draw or Upload Signature</h3>
           <button
             type="button"
@@ -134,7 +134,7 @@ export const SignaturePadModal: React.FC<SignaturePadModalProps> = ({ open, onCl
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto ff-scroll p-3.5 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-xs text-zinc-600">Ink:</span>
@@ -179,7 +179,7 @@ export const SignaturePadModal: React.FC<SignaturePadModalProps> = ({ open, onCl
               ref={canvasRef}
               width={560}
               height={180}
-              className="w-full h-44 touch-none cursor-crosshair block"
+              className="w-full h-36 sm:h-44 touch-none cursor-crosshair block"
               onPointerDown={(e) => {
                 const canvas = canvasRef.current;
                 if (!canvas) return;
@@ -252,7 +252,7 @@ export const SignaturePadModal: React.FC<SignaturePadModalProps> = ({ open, onCl
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-3 bg-zinc-50 border-t border-zinc-200">
+        <div className="flex items-center justify-end gap-2 px-3.5 sm:px-5 py-3 bg-zinc-50 border-t border-zinc-200 shrink-0">
           <button
             type="button"
             onClick={onClose}

@@ -4,6 +4,7 @@ import { FONT_OPTIONS } from '../data/templates';
 import { getStorageStats } from '../db/database';
 import { formatBytes } from '../utils/documentUtils';
 import { PaperSize } from '../types/document';
+import { BackButton } from '../components/BackButton';
 
 export const SettingsPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllData, createDocument } = useAppStore();
@@ -17,7 +18,10 @@ export const SettingsPage: React.FC = () => {
   }, [preferences]);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-12 space-y-5 sm:space-y-8">
+      <div>
+        <BackButton fallback={{ page: 'home' }} />
+      </div>
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900">
           Design & Page Settings
@@ -27,7 +31,7 @@ export const SettingsPage: React.FC = () => {
         </p>
       </div>
 
-      <section className="bg-white border border-zinc-200 rounded-lg p-6 space-y-5">
+      <section className="bg-white border border-zinc-200 rounded-lg p-4 sm:p-6 space-y-4 sm:space-y-5">
         <h2 className="text-sm font-semibold text-zinc-900">Default Page Setup</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -63,7 +67,7 @@ export const SettingsPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="bg-white border border-zinc-200 rounded-lg p-6 space-y-5">
+      <section className="bg-white border border-zinc-200 rounded-lg p-4 sm:p-6 space-y-4 sm:space-y-5">
         <h2 className="text-sm font-semibold text-zinc-900">Default Typography & Accent</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -103,7 +107,7 @@ export const SettingsPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="bg-white border border-zinc-200 rounded-lg p-6 space-y-4">
+      <section className="bg-white border border-zinc-200 rounded-lg p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-sm font-semibold text-zinc-900">Saved Documents &amp; Storage</h2>
