@@ -1,0 +1,6 @@
+{
+  "name": "FOLIOVERSE",
+  "description": "Create, edit, and export resumes, CVs, and cover letters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

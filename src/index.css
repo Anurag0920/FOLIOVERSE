@@ -1,0 +1,285 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #F5F5F2;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EFEFEA;
+  --color-border: #E2E2DC;
+  --color-ink: #18181B;
+  --color-ink-muted: #52525B;
+  --color-accent: #1E40AF;
+  --color-accent-hover: #1D4ED8;
+  --color-accent-soft: #EFF6FF;
+}
+
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rich text rendering inside rendered documents */
+.doc-rich-text p {
+  margin: 0 0 0.35em 0;
+}
+.doc-rich-text p:last-child {
+  margin-bottom: 0;
+}
+.doc-rich-text ul {
+  list-style-type: disc;
+  padding-left: 1.25em;
+  margin: 0.2em 0 0.35em 0;
+}
+.doc-rich-text ol {
+  list-style-type: decimal;
+  padding-left: 1.25em;
+  margin: 0.2em 0 0.35em 0;
+}
+.doc-rich-text li {
+  margin-bottom: 0.15em;
+}
+.doc-rich-text a {
+  text-decoration: underline;
+  color: var(--ff-link-color, inherit);
+}
+.doc-rich-text strong, .doc-rich-text b {
+  font-weight: 700;
+}
+.doc-rich-text em, .doc-rich-text i {
+  font-style: italic;
+}
+.doc-rich-text u {
+  text-decoration: underline;
+}
+
+/* Thin clean scrollbars for editor rails */
+.ff-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.ff-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ff-scroll::-webkit-scrollbar-thumb {
+  background: #D4D4CE;
+  border-radius: 3px;
+}
+.ff-scroll::-webkit-scrollbar-thumb:hover {
+  background: #A8A8A0;
+}
+
+/* Accessible focus outlines */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #1E40AF;
+  outline-offset: 2px;
+}
+
+/* Paper shadow for editor canvas */
+.paper-sheet {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+/* Dedicated body-level print portal: hidden on screen */
+#ff-print-portal {
+  display: none;
+}
+
+/* Print output optimization */
+@media print {
+  html, body {
+    background: #FFFFFF !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* When printing via PrintHost portal, hide the entire interactive app root */
+  body.ff-printing #root {
+    display: none !important;
+  }
+
+  body.ff-printing #ff-print-portal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+
+  .paper-sheet {
+    box-shadow: none !important;
+    margin: 0 !important;
+    border: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .paper-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .paper-sheet h1,
+  .paper-sheet h2,
+  .paper-sheet h3,
+  .paper-sheet h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .paper-sheet section {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .paper-sheet p,
+  .paper-sheet li {
+    orphans: 2;
+    widows: 2;
+  }
+
+  .print-scale-reset {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* Strip background fills when Background Graphics toggle is disabled */
+  body.ff-print-no-bg .paper-sheet,
+  body.ff-print-no-bg .paper-sheet * {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: economy !important;
+    print-color-adjust: economy !important;
+  }
+
+  body.ff-print-no-bg .paper-sheet header[style*="background"],
+  body.ff-print-no-bg .paper-sheet aside[style*="background"] {
+    color: #18181B !important;
+  }
+
+  body.ff-print-no-bg .paper-sheet header[style*="background"] *,
+  body.ff-print-no-bg .paper-sheet aside[style*="background"] * {
+    color: #18181B !important;
+  }
+
+  /* Optional header/footer and page number visibility toggles */
+  body.ff-print-no-hf .ff-running-header,
+  body.ff-print-no-hf .ff-running-footer {
+    display: none !important;
+  }
+
+  body.ff-print-no-pagenums .ff-page-num {
+    display: none !important;
+  }
+}
+
+/* Subtle GPU-composited transitions & entrance animations */
+@keyframes ff-fade-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ff-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ff-modal-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ff-page-enter {
+  animation: ff-fade-rise 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ff-reveal {
+  animation: ff-fade-rise 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ff-modal-backdrop {
+  animation: ff-fade-in 150ms ease-out both;
+}
+
+.ff-modal-panel {
+  animation: ff-modal-pop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ff-toast-enter {
+  animation: ff-modal-pop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
